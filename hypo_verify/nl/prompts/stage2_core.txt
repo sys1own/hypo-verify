@@ -42,7 +42,12 @@ RULES
    never invent a name for it). A claim about probabilities refers ONLY to prob_exceed functionals
    (P_a - P_b >= 0.5 or P_a >= 0.3), never mixed with a single draw. Such a run reports a certified statistical interval,
    never a verified verdict. A count of identical independent trials is ONE Binomial(n, p) random_var when p has a closed form;
-   otherwise write it as an explicit sum with integer-literal bounds and a PARENTHESISED body, each term drawing independently:
+   WORKED EXAMPLE (never skip it): 16 comparators, threshold 0.50, signals 0.25 and 0.40, noise 0.02 versus 0.20, "P(C2 > C1) rises by
+   at least 0.5". Declare FOUR random_var counts, each distribution a Binomial(16, p) with p written inline in the stated numbers,
+   for instance C1_low: "Binomial(16, 1 - normal_cdf((0.50 - 0.25) / 0.02))" and C2_high: "Binomial(16, 1 - normal_cdf((0.50 - 0.40) / 0.20))";
+   then ONE prob_exceed functional per setting (P_low: target "C2_low - C1_low", level "0"; P_high likewise) and the claim
+   "P_high - P_low >= 0.5". Never compute P_low or P_high yourself as a sum of binom_pmf products or any other exact formula: the engine
+   samples them. Otherwise (p has no closed form) write the count as an explicit sum with integer-literal bounds and a PARENTHESISED body, each term drawing independently:
    C = sum_{i=1}^{M} (step(s + sigma * rand_normal01() - theta)), M a declared integer parameter (at most 64 terms per sum).
    comb(n, k) and binom_pmf(k, n, p) take integer k and n (a literal, a declared integer parameter, or a sum index; n <= 64) and are
    exact. An exact two-array pmf convolution fits about 11 trials; beyond that use Binomial or the sum of draws. Never write a

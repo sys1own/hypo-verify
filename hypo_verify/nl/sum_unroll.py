@@ -54,7 +54,8 @@ def _int_value(text: str, env: Mapping[str, int]) -> int:
         if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub, ast.Mult)):
             a, b = walk(n.left), walk(n.right)
             return a + b if isinstance(n.op, ast.Add) else a - b if isinstance(n.op, ast.Sub) else a * b
-        raise SumUnrollError(f"sum bound {text!r} must be an integer literal, a declared integer constant, or integer arithmetic over them")
+        raise SumUnrollError(f"sum bound {text!r} must be an integer literal, a declared integer constant, or integer arithmetic over them; "
+                             "for a probability over counts declare Binomial(n, p) random_vars and use prob_exceed")
 
     return walk(tree.body)
 
@@ -267,9 +268,9 @@ def lower_combinatorics(core):
             raise SumUnrollError(f"equation {e.name!r}: {exc}") from exc
         if len(expanded) > MAX_EXPANDED_CHARS:
             raise SumUnrollError(
-                f"equation {e.name!r}: expands to {len(expanded)} characters, over the engine's expression size bound ({MAX_EXPANDED_CHARS}); "
-                "an exact pmf convolution fits arrays of about 11 trials. For larger counts use a Binomial(n, p) random_var or a sum of "
-                "independent trial draws with prob_exceed, which gives a certified statistical interval instead")
+                f"equation {e.name!r}: {len(expanded)} chars, over the limit {MAX_EXPANDED_CHARS}. Do not write this probability as a pmf sum: "
+                "declare each count as a random_var Binomial(n, p), one prob_exceed functional per setting (target = difference of the counts, "
+                "level 0), and claim on those")
         if n_terms:
             notes.append(f"unrolled_sum:{e.name}:{n_terms}_terms")
         if expanded != unrolled:
